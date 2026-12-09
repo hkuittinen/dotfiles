@@ -39,3 +39,12 @@ off() {
     [Yy]|$'\n') systemctl poweroff ;;
   esac
 }
+
+# Yazi file manager: cd to its directory on quit (q), or stay put (Q)
+function yazi() {
+  local tmp cwd; tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+  command yazi "$@" --cwd-file="$tmp"
+  IFS= read -r -d '' cwd < "$tmp"
+  [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
+  command rm -f -- "$tmp"
+}
